@@ -92,8 +92,8 @@ function handleHello(ws, m) {
 }
 
 function fromControl(ws, r, m) {
-  if (['set', 'get', 'step', 'reset'].indexOf(m.type) === -1) {
-    send(ws, err(m, 'bad_envelope', 'control só envia set|get|step|reset'));
+  if (['set', 'get', 'step', 'run', 'reset'].indexOf(m.type) === -1) {
+    send(ws, err(m, 'bad_envelope', 'control só envia set|get|step|run|reset'));
     return;
   }
   if (!r.sim || r.sim.readyState !== r.sim.OPEN) {
