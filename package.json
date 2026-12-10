@@ -4,7 +4,8 @@
   "description": "Relay WebSocket/REST temporário do AlSim — só roteia mensagens, nunca simula",
   "main": "src/server.js",
   "scripts": {
-    "start": "node src/server.js"
+    "start": "node src/server.js",
+    "build": "npm install --omit=dev"
   },
   "license": "MIT",
   "dependencies": {
