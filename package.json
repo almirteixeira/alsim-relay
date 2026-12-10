@@ -1,0 +1,13 @@
+{
+  "name": "alsim-relay",
+  "version": "0.1.0",
+  "description": "Relay WebSocket/REST temporário do AlSim — só roteia mensagens, nunca simula",
+  "main": "src/server.js",
+  "scripts": {
+    "start": "node src/server.js"
+  },
+  "license": "MIT",
+  "dependencies": {
+    "ws": "^8.18.0"
+  }
+}
