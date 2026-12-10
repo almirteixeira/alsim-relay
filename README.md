@@ -25,6 +25,14 @@ npm install
 npm start        # ws://127.0.0.1:8787
 ```
 
+Configuração opcional por `.env` (copie de `.env.example`): `PORT`, `HOST`,
+`ALLOW_ORIGINS` (origens de navegador liberadas em CORS/WS).
+
+## Subir em produção (cPanel, Render, VPS…)
+
+Ver **[DEPLOY.md](DEPLOY.md)** — guia passo a passo para cPanel (Node.js App),
+`.env` de produção e troubleshooting de WebSocket.
+
 ## Status
 
 Fase F1 do plano (WS + salas + roteio + cache + REST básico). Ainda em construção.

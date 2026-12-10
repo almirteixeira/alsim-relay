@@ -152,6 +152,23 @@ async function main() {
     assert(protoJs.status === 200 && protoJs.len > 100, '/bridge/protocolo.js servido (200)');
     assert(bridgeJs.status === 404 || bridgeJs.status === 200, '/bridge/alsim-bridge.js responde (404 até F3)');
 
+    // 10. CORS: origem localhost liberada; origem estranha sem header ACAO
+    const corsLocal = await new Promise((resolve, reject) => {
+      const req = http.request({ host: '127.0.0.1', port: PORT, path: `/api/${ROOM}/health`, method: 'GET', headers: { Origin: 'http://localhost:5500' } }, (res) => {
+        res.resume(); res.on('end', () => resolve(res.headers['access-control-allow-origin'] || null));
+      });
+      req.on('error', reject); req.end();
+    });
+    assert(corsLocal === 'http://localhost:5500', 'CORS devolve ACAO para origem localhost');
+
+    const corsEvil = await new Promise((resolve, reject) => {
+      const req = http.request({ host: '127.0.0.1', port: PORT, path: `/api/${ROOM}/health`, method: 'GET', headers: { Origin: 'https://evil.example' } }, (res) => {
+        res.resume(); res.on('end', () => resolve(res.headers['access-control-allow-origin'] || null));
+      });
+      req.on('error', reject); req.end();
+    });
+    assert(corsEvil === null, 'CORS NÃO libera origem fora da lista');
+
     ctl.close();
     console.log('\nSMOKE OK — relay passou em todos os testes');
   } finally {

@@ -4,13 +4,13 @@
 const fs = require('fs');
 const path = require('path');
 const { URL } = require('url');
+const { isOriginAllowed } = require('./config');
 
 const ROOM_RE = /^[A-Za-z0-9_\-]{4,64}$/;
 const BODY_LIMIT = 64 * 1024;
 const PROTO_VERSION = 1;
 const BRIDGE_DIR = process.env.BRIDGE_DIR || path.join(__dirname, '..', '..', 'alsim-bridge');
 const BRIDGE_FILES = new Set(['protocolo.js', 'alsim-client.js', 'alsim-bridge.js']);
-const LOCAL_ORIGIN = /^https?:\/\/(localhost|127\.0\.0\.1)(:\d+)?$/;
 
 let restSeq = 0;
 function restId() {
@@ -18,14 +18,10 @@ function restId() {
   return 'r' + Date.now().toString(36) + '-' + restSeq;
 }
 
-function isLocalOrigin(req) {
-  const o = req.headers.origin;
-  return !!o && LOCAL_ORIGIN.test(o);
-}
-
 function setCors(req, res) {
-  if (isLocalOrigin(req)) {
-    res.setHeader('Access-Control-Allow-Origin', req.headers.origin);
+  const origin = req.headers.origin;
+  if (origin && isOriginAllowed(origin)) {
+    res.setHeader('Access-Control-Allow-Origin', origin);
     res.setHeader('Access-Control-Allow-Methods', 'GET,POST,OPTIONS');
     res.setHeader('Access-Control-Allow-Headers', 'Content-Type');
   }

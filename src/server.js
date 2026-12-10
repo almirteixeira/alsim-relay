@@ -1,12 +1,14 @@
 'use strict';
 // alsim-relay — WS + REST: só roteia mensagens por sala, nunca simula.
 // Bind padrão 127.0.0.1 (API temporária local). Ver PLANO-bridge-api-client-side.md §4.1.
+// Hospedagem: HOST/PORT/ALLOW_ORIGINS via env ou .env (ver DEPLOY.md).
 const http = require('http');
 const { WebSocketServer } = require('ws');
 const { createHttpHandler } = require('./http');
+const { isOriginAllowed, isNonLocalHost, getPort, getHost } = require('./config');
 
-const PORT = Number(process.env.PORT || 8787);
-const HOST = process.env.HOST || '127.0.0.1';
+const PORT = getPort();
+const HOST = getHost();
 const PROTO_VERSION = 1;
 
 /** roomId -> { sim: ws|null, controls: Set<ws>, lastState: object|null, pending: Map<id, fn> } */
@@ -155,7 +157,11 @@ const server = http.createServer(createHttpHandler({
   }
 }));
 
-const wss = new WebSocketServer({ server });
+const wss = new WebSocketServer({
+  server,
+  // checagem de Origin no upgrade (mesma regra do CORS REST)
+  verifyClient: (info, cb) => cb(isOriginAllowed(info.origin))
+});
 
 wss.on('connection', (ws) => {
   ws._room = null;
@@ -188,4 +194,8 @@ wss.on('connection', (ws) => {
 
 server.listen(PORT, HOST, () => {
   console.log(`alsim-relay em http://${HOST}:${PORT} (WS + REST)`);
+  if (isNonLocalHost() && !(process.env.ALLOW_ORIGINS || '').trim()) {
+    console.warn('[aviso] HOST não-local sem ALLOW_ORIGINS — só clientes sem Origin (ou localhost) passam. ' +
+      'Defina ALLOW_ORIGINS=https://seusite.com,... no .env para liberar o navegador.');
+  }
 });
